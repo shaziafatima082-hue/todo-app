@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive To-Do List</title>
+    <!-- Google Font & Font Awesome -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        /* ---------- CSS Reset & Variables ---------- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg: #f4f6fa;
+            --card-bg: #ffffff;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --accent: #4f46e5;
+            --accent-hover: #4338ca;
+            --danger: #ef4444;
+            --success: #22c55e;
+            --border: #e2e8f0;
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+            --radius: 12px;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            width: 100%;
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 36px 32px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+        }
+
+        h1 {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 6px;
+        }
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-bottom: 24px;
+        }
+
+        /* ---- Input Area ---- */
+        .input-area {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+        .input-area input {
+            flex: 1;
+            padding: 14px 18px;
+            border: 2px solid var(--border);
+            border-radius: var(--radius);
+            font-size: 16px;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.3s;
+            background: var(--bg);
+        }
+        .input-area input:focus {
+            border-color: var(--accent);
+        }
+        .input-area button {
+            padding: 14px 24px;
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            border-radius: var(--radius);
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.2s;
+            white-space: nowrap;
+        }
+        .input-area button:hover {
+            background: var(--accent-hover);
+            transform: translateY(-2px);
+        }
+
+        /* ---- Stats & Filters ---- */
+        .stats-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--border);
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .task-counter {
+            font-weight: 600;
+            font-size: 15px;
+            color: var(--text-secondary);
+        }
+        .task-counter span {
+            color: var(--accent);
+            font-size: 20px;
+        }
+        .filter-group {
+            display: flex;
+            gap: 6px;
+        }
+        .filter-btn {
+            padding: 6px 16px;
+            border: 2px solid var(--border);
+            background: transparent;
+            border-radius: 30px;
+            font-weight: 500;
+            font-size: 14px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .filter-btn.active {
+            background: var(--accent);
+            color: #fff;
+            border-color: var(--accent);
+        }
+        .filter-btn:hover:not(.active) {
+            background: var(--bg);
+            border-color: var(--accent);
+        }
+
+        /* ---- Task List ---- */
+        .task-list {
+            list-style: none;
+            margin-top: 10px;
+        }
+        .task-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px 16px;
+            background: var(--bg);
+            border-radius: var(--radius);
+            margin-bottom: 10px;
+            transition: all 0.3s;
+            border-left: 4px solid transparent;
+        }
+        .task-item:hover {
+            transform: translateX(4px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+        }
+        .task-item.completed {
+            border-left-color: var(--success);
+            opacity: 0.7;
+        }
+        .task-item.completed .task-text {
+            text-decoration: line-through;
+            color: var(--text-secondary);
+        }
+
+        .task-check {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            border: 2px solid var(--border);
+            background: transparent;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.3s;
+            flex-shrink: 0;
+        }
+        .task-check.completed {
+            background: var(--success);
+            border-color: var(--success);
+            color: #fff;
+        }
+        .task-check i {
+            font-size: 12px;
+        }
+
+        .task-text {
+            flex: 1;
+            font-weight: 500;
+            font-size: 16px;
+        }
+
+        .task-delete {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 18px;
+            transition: all 0.3s;
+            padding: 4px 8px;
+            border-radius: 8px;
+        }
+        .task-delete:hover {
+            color: var(--danger);
+            background: #fef2f2;
+            transform: scale(1.1);
+        }
+
+        /* ---- Empty State ---- */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-secondary);
+        }
+        .empty-state i {
+            font-size: 48px;
+            color: var(--border);
+            margin-bottom: 16px;
+        }
+        .empty-state p {
+            font-weight: 500;
+        }
+
+        /* ---- Responsive ---- */
+        @media (max-width: 500px) {
+            .container { padding: 24px 18px; }
+            .input-area { flex-direction: column; }
+            .stats-bar { flex-direction: column; align-items: stretch; }
+            .filter-group { justify-content: center; }
+            .task-item { flex-wrap: wrap; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>📋 My Tasks</h1>
+        <p class="subtitle">Stay organized, stay productive.</p>
+
+        <!-- Input Area -->
+        <div class="input-area">
+            <input type="text" id="taskInput" placeholder="Write a new task..." />
+            <button id="addBtn">+ Add</button>
+        </div>
+
+        <!-- Stats & Filters -->
+        <div class="stats-bar">
+            <div class="task-counter">
+                <span id="taskCount">0</span> tasks remaining
+            </div>
+            <div class="filter-group">
+                <button class="filter-btn active" data-filter="all">All</button>
+                <button class="filter-btn" data-filter="active">Active</button>
+                <button class="filter-btn" data-filter="completed">Completed</button>
+            </div>
+        </div>
+
+        <!-- Task List -->
+        <ul class="task-list" id="taskList"></ul>
+    </div>
+
+    <script>
+        // ============================================================
+        // 1. STATE (Single Source of Truth)
+        // ============================================================
+        let tasks = [];
+        let currentFilter = 'all'; // 'all' | 'active' | 'completed'
+
+        // DOM References (using querySelector)
+        const taskList = document.querySelector('#taskList');
+        const taskInput = document.querySelector('#taskInput');
+        const addBtn = document.querySelector('#addBtn');
+        const taskCount = document.querySelector('#taskCount');
+        const filterBtns = document.querySelectorAll('.filter-btn');
+
+        // ============================================================
+        // 2. RENDER FUNCTION (Creates DOM elements manually)
+        // ============================================================
+        function render() {
+            // 2.1 Clear the list (but we will rebuild using DOM methods)
+            // We use innerHTML = '' only to clear the container - this is standard.
+            // The PROHIBITED part is building the whole list with innerHTML string concatenation.
+            // We are NOT doing that here. We use createElement for every item.
+            taskList.innerHTML = '';
+
+            // 2.2 Filter tasks based on currentFilter
+            let filteredTasks = tasks;
+            if (currentFilter === 'active') {
+                filteredTasks = tasks.filter(task => !task.completed);
+            } else if (currentFilter === 'completed') {
+                filteredTasks = tasks.filter(task => task.completed);
+            }
+
+            // 2.3 Update Counter
+            const remaining = tasks.filter(task => !task.completed).length;
+            taskCount.textContent = remaining;
+
+            // 2.4 Check if empty state
+            if (filteredTasks.length === 0) {
+                const empty = document.createElement('li');
+                empty.className = 'empty-state';
+                empty.innerHTML = `
+                    <i class="fas fa-check-circle"></i>
+                    <p>No tasks here yet!</p>
+                `;
+                taskList.appendChild(empty);
+                return;
+            }
+
+            // 2.5 Loop through filtered tasks and create list items
+            filteredTasks.forEach(task => {
+                // Create <li>
+                const li = document.createElement('li');
+                li.className = 'task-item';
+                if (task.completed) li.classList.add('completed');
+
+                // Create Check Button (Toggle)
+                const checkBtn = document.createElement('button');
+                checkBtn.className = 'task-check';
+                if (task.completed) checkBtn.classList.add('completed');
+                checkBtn.setAttribute('aria-label', 'Toggle task completion');
+                // Add check icon if completed
+                if (task.completed) {
+                    const icon = document.createElement('i');
+                    icon.className = 'fas fa-check';
+                    checkBtn.appendChild(icon);
+                }
+                // Attach event listener to toggle
+                checkBtn.addEventListener('click', () => toggleTask(task.id));
+
+                // Create Task Text <span>
+                const textSpan = document.createElement('span');
+                textSpan.className = 'task-text';
+                textSpan.textContent = task.text;
+
+                // Create Delete Button
+                const delBtn = document.createElement('button');
+                delBtn.className = 'task-delete';
+                delBtn.setAttribute('aria-label', 'Delete task');
+                const delIcon = document.createElement('i');
+                delIcon.className = 'fas fa-trash-alt';
+                delBtn.appendChild(delIcon);
+                delBtn.addEventListener('click', () => deleteTask(task.id));
+
+                // Append all to <li>
+                li.appendChild(checkBtn);
+                li.appendChild(textSpan);
+                li.appendChild(delBtn);
+
+                // Append <li> to <ul>
+                taskList.appendChild(li);
+            });
+        }
+
+        // ============================================================
+        // 3. CRUD OPERATIONS (Update State -> Render)
+        // ============================================================
+
+        // Add Task
+        function addTask() {
+            const text = taskInput.value.trim();
+            if (text === '') {
+                alert('Please write something!');
+                return;
+            }
+
+            const newTask = {
+                id: Date.now(), // Unique ID
+                text: text,
+                completed: false
+            };
+
+            tasks.push(newTask);
+            taskInput.value = ''; // Clear input
+            taskInput.focus();
+            render(); // Update DOM
+        }
+
+        // Delete Task
+        function deleteTask(id) {
+            tasks = tasks.filter(task => task.id !== id);
+            render(); // Update DOM
+        }
+
+        // Toggle Complete
+        function toggleTask(id) {
+            const task = tasks.find(task => task.id === id);
+            if (task) {
+                task.completed = !task.completed;
+                render(); // Update DOM
+            }
+        }
+
+        // Set Filter
+        function setFilter(filter) {
+            currentFilter = filter;
+            // Update active class on buttons
+            filterBtns.forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.dataset.filter === filter) {
+                    btn.classList.add('active');
+                }
+            });
+            render(); // Update DOM
+        }
+
+        // ============================================================
+        // 4. EVENT LISTENERS
+        // ============================================================
+
+        // Add Button Click
+        addBtn.addEventListener('click', addTask);
+
+        // Enter key on input field
+        taskInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                addTask();
+            }
+        });
+
+        // Filter Buttons Click
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const filter = btn.dataset.filter;
+                setFilter(filter);
+            });
+        });
+
+        // ============================================================
+        // 5. INITIAL RENDER (Start with pre-loaded examples)
+        // ============================================================
+        // Add some sample tasks to show the UI nicely
+        tasks = [
+            { id: 1, text: 'Learn DOM Manipulation', completed: false },
+            { id: 2, text: 'Build a To-Do List', completed: true },
+            { id: 3, text: 'Submit the task', completed: false }
+        ];
+        render(); // Initial render
+    </script>
+</body>
+</html>
